@@ -1,0 +1,25 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: stellarpass
+      POSTGRES_PASSWORD: stellarpass
+      POSTGRES_DB: stellarpass
+    ports: ["5432:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+
+  api:
+    build: ../stellarpass-api
+    ports: ["3001:3001"]
+    environment:
+      STELLAR_NETWORK: testnet
+      STELLAR_RPC_URL: https://soroban-testnet.stellar.org
+      STELLAR_CONTRACT_ID: ""
+      DATABASE_URL: postgresql://stellarpass:stellarpass@db:5432/stellarpass
+      API_PORT: "3001"
+      API_HOST: "0.0.0.0"
+      DISCORD_WEBHOOK_SECRET: "dev-secret"
+    depends_on: [db]
+
+volumes:
+  pgdata:
